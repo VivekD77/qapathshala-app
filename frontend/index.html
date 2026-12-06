@@ -98,12 +98,35 @@
   .quote{border-left:4px solid var(--brand);background:#fff;padding:22px;border-radius:10px;box-shadow:0 4px 16px rgba(0,0,0,.06)}
   .quote small{color:var(--muted)}
 
+
+  /* Quiz */
+  .quiz-box{max-width:760px;margin:0 auto;background:#fff;border:1px solid #e2e8f0;border-radius:20px;box-shadow:0 8px 24px rgba(0,0,0,.08);padding:28px}
+  .quiz-tabs{display:flex;gap:10px;justify-content:center;margin-bottom:22px;flex-wrap:wrap}
+  .quiz-tabs button{border:2px solid var(--brand);background:#fff;color:var(--brand);padding:9px 22px;border-radius:40px;font:inherit;font-weight:600;cursor:pointer}
+  .quiz-tabs button.on{background:var(--brand);color:#fff}
+  .quiz-meta{display:flex;justify-content:space-between;font-size:14px;color:var(--muted);margin-bottom:8px}
+  .quiz-bar{height:8px;background:#e2e8f0;border-radius:8px;overflow:hidden;margin-bottom:20px}
+  .quiz-bar div{height:100%;background:var(--brand);width:0;transition:width .3s}
+  .quiz-q{font-size:19px;font-weight:600;margin-bottom:16px}
+  .quiz-opts{display:grid;gap:10px}
+  .quiz-opts button{text-align:left;padding:12px 16px;border:2px solid #cbd5e1;background:#fff;border-radius:12px;font:inherit;cursor:pointer;transition:.15s}
+  .quiz-opts button:hover:not(:disabled){border-color:var(--brand);background:#eef2ff}
+  .quiz-opts button.right{border-color:#16a34a;background:#dcfce7}
+  .quiz-opts button.wrong{border-color:#dc2626;background:#fee2e2}
+  .quiz-opts button:disabled{cursor:default}
+  .quiz-exp{margin-top:14px;padding:12px 14px;border-radius:10px;background:#f1f5f9;font-size:14px;color:var(--ink);display:none}
+  .quiz-actions{margin-top:18px;display:flex;gap:12px;flex-wrap:wrap}
+  .quiz-actions .btn{padding:10px 22px}
+  .quiz-score{text-align:center}
+  .quiz-score .big{font-size:52px;font-weight:800;color:var(--brand)}
+
   /* Demo form */
   .demo{background:linear-gradient(135deg,var(--brand),var(--brand-dark));color:#fff}
   .demo .wrap{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
   .demo h2{font-size:36px;line-height:1.2}
   form{background:#fff;color:var(--ink);padding:28px;border-radius:18px;display:grid;gap:14px}
-  input,select{padding:12px 14px;border:1px solid #ccc;border-radius:10px;font:inherit}
+  .demo .wrap>*{min-width:0}
+  input,select{width:100%;min-width:0;padding:12px 14px;border:1px solid #ccc;border-radius:10px;font:inherit}
   form button{border:0;padding:13px;border-radius:10px;background:var(--brand);color:#fff;font-weight:600;font-size:16px;cursor:pointer}
   #formMsg{font-size:14px;color:green;min-height:20px}
 
@@ -132,7 +155,7 @@
 
 <!-- Announcement bar -->
 <div class="announce" id="announce">
-  <div class="track">Upcoming Batches → Manual Testing – 20 Dec 2026 &nbsp;•&nbsp; Automation Testing – 25 Dec 2026</div>
+  <div class="track">Upcoming Batches → Manual Testing – 5 Dec 2026 &nbsp;•&nbsp; Automation Testing – 10 Dec 2026</div>
   <button aria-label="Close" onclick="document.getElementById('announce').remove()">×</button>
 </div>
 
@@ -147,6 +170,7 @@
       <a href="#blogs">Blogs</a>
       <a href="#contact">Contact</a>
       <a href="#learn">What You Get</a>
+      <a href="#quiz">Quiz</a>
     </nav>
     <a href="#contact" class="btn demo-btn">📞 Request Free Demo</a>
     <button class="burger" aria-label="Menu" onclick="document.getElementById('menu').classList.toggle('open')">☰</button>
@@ -230,6 +254,20 @@
   </div>
 </section>
 
+<!-- Quiz -->
+<section id="quiz" class="features">
+  <div class="container">
+    <div class="title"><h2>Test Your Testing Knowledge</h2><p>Take a quick 10-question quiz and see where you stand.</p></div>
+    <div class="quiz-box">
+      <div class="quiz-tabs" role="tablist">
+        <button type="button" id="tab-manual" class="on" onclick="startQuiz('manual')">🧪 Manual Testing</button>
+        <button type="button" id="tab-auto" onclick="startQuiz('auto')">🤖 Automation Testing</button>
+      </div>
+      <div id="quizBody" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
 <!-- Demo form -->
 <section class="demo" id="contact">
   <div class="container wrap">
@@ -240,7 +278,7 @@
       <input name="email" type="email" placeholder="Email (optional)" maxlength="100" autocomplete="email">
       <select name="course" required>
         <option value="">Select course</option>
-        <option>Manual Testing</option><option>Automation Testing with java selenium</option>
+        <option>Manual Testing</option><option>Automation Testing</option>
       </select>
       <button type="submit">Request Free Demo</button>
       <div id="formMsg"></div>
@@ -265,6 +303,100 @@
 </footer>
 
 <script>
+
+  /* ---------- Quiz ---------- */
+  const QUIZ = {
+    manual: [
+      {q:'What is the main purpose of software testing?',o:['To find defects and check the software meets requirements','To write the code faster','To design the user interface','To deploy the application'],a:0,e:'Testing finds defects and builds confidence that the software meets the requirements.'},
+      {q:'Which document describes the scope, approach, resources and schedule of testing?',o:['Bug report','Test plan','Test case','Release note'],a:1,e:'A test plan defines what will be tested, how, by whom and when.'},
+      {q:'Validation answers which question?',o:['Are we building the product right?','Are we building the right product?','Is the code well formatted?','Is the server fast?'],a:1,e:'Verification checks "are we building it right" (reviews, documents). Validation checks "are we building the right product" by running the software.'},
+      {q:'A field accepts age from 18 to 60. Which values are the boundary values to test?',o:['0, 18, 60, 100','17, 18, 60, 61','18, 30, 45, 60','19, 20, 59, 60'],a:1,e:'Boundary Value Analysis tests just below, on and just above each limit: 17, 18, 60, 61.'},
+      {q:'What is the first status of a newly found defect in a typical defect life cycle?',o:['Closed','Fixed','New','Deferred'],a:2,e:'A freshly logged defect starts as New, then goes to Assigned, Fixed, Retest and Closed.'},
+      {q:'Severity of a defect describes:',o:['How soon it must be fixed','Who found it','The impact of the defect on the system','The tester\'s experience'],a:2,e:'Severity is the technical impact of the defect. Priority is how urgently it should be fixed.'},
+      {q:'What is smoke testing?',o:['A deep test of every feature','A quick check that the critical functions of a new build work','Testing only the database','Testing after the product is retired'],a:1,e:'Smoke testing is a quick, shallow check that a build is stable enough for further testing.'},
+      {q:'Why is regression testing performed?',o:['To check that new changes did not break existing features','To test the product for the first time','To measure the code size','To train new team members'],a:0,e:'Regression testing re-checks existing functionality after a change or bug fix.'},
+      {q:'Which of these is a black-box test design technique?',o:['Statement coverage','Equivalence partitioning','Code review','Branch coverage'],a:1,e:'Equivalence partitioning groups inputs into classes without looking at the code. Statement and branch coverage are white-box.'},
+      {q:'Who normally performs User Acceptance Testing (UAT)?',o:['Only developers','Only the build engineer','End users or the client','The database administrator'],a:2,e:'UAT is done by end users or the client to confirm the product meets business needs.'}
+    ],
+    auto: [
+      {q:'Which tests are the best candidates for automation?',o:['One-time tests','Repetitive tests such as regression','Tests that need human judgement on look and feel','Tests on features that change every day'],a:1,e:'Stable, repetitive tests like regression give the best return on automation effort.'},
+      {q:'What is Selenium WebDriver used for?',o:['Managing project schedules','Automating interactions with web browsers','Designing databases','Writing user documents'],a:1,e:'Selenium WebDriver controls browsers (click, type, navigate) so web tests can run automatically.'},
+      {q:'If an element has a unique ID, which locator is usually the fastest and most reliable?',o:['Absolute XPath','ID','Link text of a long sentence','Index based CSS'],a:1,e:'A unique ID is fast and stable. Absolute XPath breaks easily when the page layout changes.'},
+      {q:'What does an explicit wait do?',o:['Pauses the script for a fixed time always','Waits for a specific condition up to a maximum time','Closes the browser','Skips the test'],a:1,e:'An explicit wait polls until a condition is true (for example, an element is visible) or the timeout ends.'},
+      {q:'What is the Page Object Model (POM)?',o:['A way to draw pages in a design tool','A pattern where each page is a class holding its locators and actions','A report format','A database table design'],a:1,e:'POM keeps locators and page actions in one class per page, so tests are easier to maintain.'},
+      {q:'What are TestNG and JUnit?',o:['Browsers','Test frameworks for organising and running tests','Bug tracking tools','Operating systems'],a:1,e:'They provide annotations, assertions, grouping and reports for running automated tests.'},
+      {q:'Which test is the least suitable for automation?',o:['Login with many data sets','Regression of a stable feature','Exploratory and usability testing that needs human judgement','API response status check'],a:2,e:'Exploratory and usability checks depend on human observation and creativity.'},
+      {q:'What does an assertion do in a test script?',o:['Starts the browser','Compares the actual result with the expected result and fails the test on a mismatch','Deletes test data','Writes the report'],a:1,e:'Assertions decide whether a test passes or fails by checking actual against expected.'},
+      {q:'How is a CI tool like Jenkins useful for test automation?',o:['It writes test cases for you','It builds the project and runs tests automatically on each change or schedule','It replaces the browser','It designs the UI'],a:1,e:'Continuous Integration runs the automated tests regularly so problems are found early.'},
+      {q:'What is Postman commonly used for?',o:['Sending requests to APIs and checking the responses','Editing images','Managing emails','Compiling Java code'],a:0,e:'Postman is used to send API requests and validate status codes, response body and headers.'}
+    ]
+  };
+  let qz = null;
+  function shuffle(a){ a = a.slice(); for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+  function startQuiz(type){
+    const items = QUIZ[type].map(function(x){
+      const opts = x.o.map(function(t,i){ return {t:t, ok:i===x.a}; });
+      return {q:x.q, o:shuffle(opts), e:x.e};
+    });
+    qz = {type:type, items:items, i:0, score:0, answered:false};
+    document.getElementById('tab-manual').classList.toggle('on', type==='manual');
+    document.getElementById('tab-auto').classList.toggle('on', type==='auto');
+    renderQ();
+  }
+  function renderQ(){
+    const body = document.getElementById('quizBody');
+    qz.answered = false;
+    const it = qz.items[qz.i], n = qz.items.length;
+    body.innerHTML = '';
+    const meta = document.createElement('div'); meta.className='quiz-meta';
+    meta.innerHTML = '<span>Question '+(qz.i+1)+' of '+n+'</span><span>Score: '+qz.score+'</span>';
+    const bar = document.createElement('div'); bar.className='quiz-bar';
+    bar.innerHTML = '<div style="width:'+(qz.i/n*100)+'%"></div>';
+    const q = document.createElement('div'); q.className='quiz-q'; q.textContent = it.q;
+    const opts = document.createElement('div'); opts.className='quiz-opts';
+    it.o.forEach(function(op){
+      const b = document.createElement('button'); b.type='button'; b.textContent = op.t;
+      b.onclick = function(){ pick(b, op, opts, exp, next); };
+      opts.appendChild(b);
+    });
+    const exp = document.createElement('div'); exp.className='quiz-exp';
+    const actions = document.createElement('div'); actions.className='quiz-actions';
+    const next = document.createElement('button'); next.type='button'; next.className='btn btn-teal'; next.style.display='none';
+    next.textContent = qz.i === n-1 ? 'See result' : 'Next question';
+    next.onclick = function(){ if (qz.i === n-1) showResult(); else { qz.i++; renderQ(); } };
+    actions.appendChild(next);
+    [meta,bar,q,opts,exp,actions].forEach(function(el){ body.appendChild(el); });
+  }
+  function pick(btn, op, opts, exp, next){
+    if (qz.answered) return;
+    qz.answered = true;
+    const it = qz.items[qz.i];
+    const btns = opts.querySelectorAll('button');
+    it.o.forEach(function(o,i){ btns[i].disabled = true; if (o.ok) btns[i].classList.add('right'); });
+    if (op.ok) qz.score++; else btn.classList.add('wrong');
+    exp.style.display='block';
+    exp.textContent = (op.ok ? '✅ Correct. ' : '❌ Not quite. ') + it.e;
+    next.style.display='inline-flex';
+  }
+  function showResult(){
+    const n = qz.items.length, s = qz.score, body = document.getElementById('quizBody');
+    const msg = s>=8 ? 'Excellent! You have a strong base. Take the next step with live projects.' :
+                s>=5 ? 'Good start! A structured course will fill the gaps.' :
+                       'Everyone starts somewhere. Our trainers will take you from basics to job ready.';
+    body.innerHTML = '';
+    const box = document.createElement('div'); box.className='quiz-score';
+    box.innerHTML = '<div>Your score</div><div class="big">'+s+' / '+n+'</div><p style="margin:10px 0 20px">'+msg+'</p>';
+    const row = document.createElement('div'); row.className='quiz-actions'; row.style.justifyContent='center';
+    const retry = document.createElement('button'); retry.type='button'; retry.className='btn'; retry.textContent='🔁 Try again';
+    retry.onclick = function(){ startQuiz(qz.type); };
+    const other = document.createElement('button'); other.type='button'; other.className='btn'; other.textContent = qz.type==='manual' ? '🤖 Try Automation quiz' : '🧪 Try Manual quiz';
+    other.onclick = function(){ startQuiz(qz.type==='manual' ? 'auto' : 'manual'); };
+    const demo = document.createElement('a'); demo.href='#contact'; demo.className='btn btn-green'; demo.textContent='🎓 Book Free Demo';
+    [retry,other,demo].forEach(function(el){ row.appendChild(el); });
+    box.appendChild(row); body.appendChild(box);
+  }
+  startQuiz('manual');
+
   document.getElementById('yr').textContent = new Date().getFullYear();
   // API base: same server by default. If the frontend is hosted separately, set e.g. 'https://api.yourdomain.com'
   const API_BASE = '';
