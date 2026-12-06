@@ -1,0 +1,13 @@
+{
+  "info": {"name": "QA Pathshala API", "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"},
+  "variable": [{"key":"baseUrl","value":"http://localhost:3000"},{"key":"adminKey","value":"change_this_to_a_long_random_value"}],
+  "item": [
+    {"name":"Health","request":{"method":"GET","url":"{{baseUrl}}/api/health"}},
+    {"name":"Submit demo request","request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],
+      "body":{"mode":"raw","raw":"{\n  \"name\": \"Test Student\",\n  \"phone\": \"9876543210\",\n  \"email\": \"test@example.com\",\n  \"course\": \"Manual Testing\"\n}"},
+      "url":"{{baseUrl}}/api/demo-requests"}},
+    {"name":"List demo requests (admin)","request":{"method":"GET","header":[{"key":"x-admin-key","value":"{{adminKey}}"}],"url":"{{baseUrl}}/api/demo-requests"}},
+    {"name":"Update status (admin)","request":{"method":"PATCH","header":[{"key":"x-admin-key","value":"{{adminKey}}"},{"key":"Content-Type","value":"application/json"}],
+      "body":{"mode":"raw","raw":"{ \"status\": \"CONTACTED\" }"},"url":"{{baseUrl}}/api/demo-requests/1/status"}}
+  ]
+}

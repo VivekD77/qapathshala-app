@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QA Pathshala – Demo Requests</title>
+<style>
+body{font-family:system-ui,sans-serif;margin:0;padding:20px;background:#f8fafc;color:#0f172a}
+h1{font-size:22px} .bar{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+input,select,button{padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;font:inherit}
+button{background:#4f46e5;color:#fff;border:0;cursor:pointer}
+.wrap{overflow-x:auto} table{border-collapse:collapse;width:100%;background:#fff;border-radius:8px}
+th,td{padding:10px;border-bottom:1px solid #e2e8f0;text-align:left;font-size:14px;white-space:nowrap} th{background:#eef2ff}
+#msg{color:#dc2626;min-height:20px}
+</style></head><body>
+<h1>Free Demo Requests</h1>
+<div class="bar">
+  <input id="key" type="password" placeholder="Admin key">
+  <select id="status"><option value="">All status</option><option>NEW</option><option>CONTACTED</option><option>ENROLLED</option><option>NOT_INTERESTED</option></select>
+  <select id="course"><option value="">All courses</option><option>Manual Testing</option><option>Automation Testing</option></select>
+  <button onclick="load()">Load</button>
+</div>
+<div id="msg"></div>
+<div class="wrap"><table><thead><tr><th>#</th><th>Name</th><th>Phone</th><th>Email</th><th>Course</th><th>Status</th><th>Received</th></tr></thead><tbody id="rows"></tbody></table></div>
+<script>
+const $ = id => document.getElementById(id);
+const STATUSES = ['NEW','CONTACTED','ENROLLED','NOT_INTERESTED'];
+const hdr = () => ({'x-admin-key': $('key').value, 'Content-Type':'application/json'});
+async function load(){
+  $('msg').textContent = '';
+  const q = new URLSearchParams({status:$('status').value, course:$('course').value});
+  for (const [k,v] of [...q]) if(!v) q.delete(k);
+  const res = await fetch('/api/demo-requests?'+q, {headers: hdr()});
+  const data = await res.json();
+  if(!res.ok){ $('msg').textContent = data.message; $('rows').innerHTML=''; return; }
+  const tb = $('rows'); tb.innerHTML = '';
+  data.forEach(r => {
+    const tr = document.createElement('tr');
+    [r.request_id, r.full_name, r.phone, r.email||'-', r.course].forEach(v => { const td=document.createElement('td'); td.textContent=v; tr.appendChild(td); });
+    const td = document.createElement('td'); const sel = document.createElement('select');
+    STATUSES.forEach(s => { const o=document.createElement('option'); o.textContent=s; o.selected=s===r.status; sel.appendChild(o); });
+    sel.onchange = async () => { const x = await fetch('/api/demo-requests/'+r.request_id+'/status',{method:'PATCH',headers:hdr(),body:JSON.stringify({status:sel.value})}); if(!x.ok) $('msg').textContent='Update failed'; };
+    td.appendChild(sel); tr.appendChild(td);
+    const d = document.createElement('td'); d.textContent = new Date(r.created_at).toLocaleString(); tr.appendChild(d);
+    tb.appendChild(tr);
+  });
+}
+</script></body></html>
